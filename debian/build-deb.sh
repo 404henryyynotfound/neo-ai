@@ -1,21 +1,20 @@
 #!/bin/bash
 set -e
+cd "$(dirname "$0")/.."   # repo root
 
 # Build directory
-mkdir -p build/DEBIAN
-mkdir -p build/usr/share/neo-code-cli
-mkdir -p build/usr/bin
+rm -rf build && mkdir -p build/DEBIAN build/usr/share/neo-code-cli build/usr/bin
 
 # Copy control files
-cp DEBIAN/control build/DEBIAN/
-cp DEBIAN/postinst build/DEBIAN/
+cp debian/DEBIAN/control build/DEBIAN/
+cp debian/DEBIAN/postinst build/DEBIAN/
 chmod 755 build/DEBIAN/postinst
 
-# Copy CLI files
-cp -r cli/* build/usr/share/neo-code-cli/
+# Copy CLI files (exclude node_modules)
+cp cli/neo.js cli/package.json build/usr/share/neo-code-cli/
 chmod +x build/usr/share/neo-code-cli/neo.js
 
-# Create symlink in /usr/bin
+# Symlink in /usr/bin
 ln -sf ../share/neo-code-cli/neo.js build/usr/bin/neo
 
 # Build package
