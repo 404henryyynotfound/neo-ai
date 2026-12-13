@@ -1,5 +1,5 @@
 {
-  "name": "neo-code-cli",
+  "name": "@isthatthenry/neo-code-cli",
   "version": "1.0.0",
   "type": "module",
   "description": "Neo Code CLI - Multi-model AI in your terminal",
