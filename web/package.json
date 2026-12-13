@@ -1,0 +1,6 @@
+{
+  "name": "neo-ai-web",
+  "version": "1.0.0",
+  "description": "Neo AI - Minimalistic multi-model web chat powered by WebLLM",
+  "private": true
+}

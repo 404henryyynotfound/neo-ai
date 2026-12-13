@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Neo AI - Minimalistic multi-model AI chat powered by WebLLM">
+  <title>Neo AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "@mlc-ai/web-llm": "https://esm.sh/@mlc-ai/web-llm@latest"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <svg class="logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M16 2L4 10v12l12 8 12-8V10L16 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M16 10v12" stroke="currentColor" stroke-width="2"/>
+          <path d="M8 14h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <h1 class="title">Neo</h1>
+        <span class="version-badge">v1.0</span>
+      </div>
+      <div class="header-right">
+        <div class="model-selector" id="model-selector">
+          <button class="model-btn" id="model-btn" aria-expanded="false" aria-haspopup="listbox">
+            <span class="model-name" id="current-model">Neo Star 1</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <ul class="model-dropdown" id="model-dropdown" role="listbox" aria-label="Select model" hidden>
+            <li role="option" data-model="neo-star-1" class="selected"><span class="model-label">Neo Star 1</span><span class="model-desc">General purpose · Light</span></li>
+            <li role="option" data-model="neo-bluesky-1"><span class="model-label">Neo Bluesky 1</span><span class="model-desc">General purpose · Medium</span></li>
+            <li role="option" data-model="neo-crecesent-1"><span class="model-label">Neo Crecesent 1</span><span class="model-desc">High thinking · Deep reasoning</span></li>
+            <li role="option" data-model="neo-dev-1"><span class="model-label">Neo Dev 1</span><span class="model-desc">Code specialist · Optimized</span></li>
+            <li role="option" data-model="neo-prime-1"><span class="model-label">Neo Prime 1</span><span class="model-desc">Flagship · Best overall</span></li>
+            <li role="option" data-model="neo-mini-1"><span class="model-label">Neo Mini 1</span><span class="model-desc">Ultra fast · Edge ready</span></li>
+          </ul>
+        </div>
+        <button class="icon-btn" id="new-chat-btn" aria-label="New chat" title="New chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-btn" aria-label="Toggle theme" title="Toggle theme">
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="icon-btn" id="settings-btn" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 5.2l2.8 2.8M17 16l2.8 2.8M1 12h4M19 12h4M4.2 18.8L7 16M17 8l2.8-2.8"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Chat Area -->
+    <main class="chat-area" id="chat-area" role="log" aria-live="polite" aria-label="Conversation">
+      <div class="welcome-screen" id="welcome-screen" aria-hidden="false">
+        <div class="welcome-content">
+          <svg class="welcome-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M32 4L8 20v24l24 16 24-16V20L32 4z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M32 20v24" stroke="currentColor" stroke-width="3"/>
+            <path d="M16 28h32" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <h2>Welcome to Neo</h2>
+          <p class="welcome-subtitle">Choose a model and start a conversation</p>
+          <div class="model-cards" id="model-cards" role="list" aria-label="Available models"></div>
+          <p class="welcome-hint">Or select from the dropdown above</p>
+        </div>
+      </div>
+
+      <div class="messages" id="messages" aria-hidden="true"></div>
+    </main>
+
+    <!-- Input Area -->
+    <footer class="input-area" id="input-area" hidden>
+      <div class="input-wrapper">
+        <textarea
+          id="message-input"
+          placeholder="Message Neo… (Shift+Enter for new line)"
+          rows="1"
+          aria-label="Message input"
+          spellcheck="false"
+        ></textarea>
+        <div class="input-actions">
+          <button class="icon-btn" id="attach-btn" aria-label="Attach file" title="Attach file" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05a9 9 0 0 1-12.88 0M15.34 15.34a4.5 4.5 0 0 1-6.43 0"/></svg>
+          </button>
+          <button class="icon-btn primary" id="send-btn" aria-label="Send message" title="Send (Enter)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="input-status" id="input-status">
+        <span class="status-indicator" id="status-indicator"></span>
+        <span id="status-text">Ready</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <dialog class="modal" id="settings-modal" aria-labelledby="settings-title">
+    <form method="dialog">
+      <header class="modal-header">
+        <h3 id="settings-title">Settings</h3>
+        <button class="icon-btn" value="cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      </header>
+      <div class="modal-body">
+        <section class="setting-group">
+          <h4>Model Backend</h4>
+          <label class="radio-label">
+            <input type="radio" name="backend" value="webllm" checked>
+            <span>WebLLM (in-browser, WebGPU)</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="backend" value="ollama">
+            <span>Ollama (local server)</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="backend" value="custom-api">
+            <span>Custom API (OpenAI-compatible)</span>
+          </label>
+        </section>
+        <section class="setting-group" id="ollama-config" hidden>
+          <h4>Ollama Configuration</h4>
+          <div class="input-row">
+            <label for="ollama-host">Host</label>
+            <input type="text" id="ollama-host" placeholder="http://localhost:11434" value="http://localhost:11434">
+          </div>
+        </section>
+        <section class="setting-group" id="custom-api-config" hidden>
+          <h4>Custom API Configuration</h4>
+          <div class="input-row">
+            <label for="api-base">Base URL</label>
+            <input type="text" id="api-base" placeholder="https://api.openai.com/v1">
+          </div>
+          <div class="input-row">
+            <label for="api-key">API Key</label>
+            <input type="password" id="api-key" placeholder="sk-...">
+          </div>
+          <div class="input-row">
+            <label for="api-model">Model ID</label>
+            <input type="text" id="api-model" placeholder="gpt-4o-mini">
+          </div>
+        </section>
+        <section class="setting-group">
+          <h4>Generation</h4>
+          <div class="input-row">
+            <label for="temperature">Temperature</label>
+            <input type="range" id="temperature" min="0" max="2" step="0.1" value="0.7">
+            <output id="temperature-value">0.7</output>
+          </div>
+          <div class="input-row">
+            <label for="max-tokens">Max Tokens</label>
+            <input type="range" id="max-tokens" min="256" max="8192" step="256" value="4096">
+            <output id="max-tokens-value">4096</output>
+          </div>
+        </section>
+        <section class="setting-group">
+          <h4>Data</h4>
+          <button class="btn btn-danger" id="clear-data-btn">Clear all chats & settings</button>
+        </section>
+      </div>
+      <footer class="modal-footer">
+        <button class="btn" value="cancel">Close</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

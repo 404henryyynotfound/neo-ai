@@ -1,0 +1,11 @@
+Package: neo-code-cli
+Version: 1.0.0
+Section: utils
+Priority: optional
+Architecture: all
+Maintainer: Neo AI <greenhenry441@gmail.com>
+Depends: nodejs (>=14), npm
+Description: Neo Code CLI - Multi-model AI in your terminal
+ Neo Code CLI provides access to multiple AI models (Neo Star 1,
+ Neo Bluesky 1, Neo Crecesent 1, Neo Dev 1, Neo Prime 1, Neo Mini 1)
+ in your terminal. Supports WebLLM, Ollama, and custom OpenAI-compatible APIs.
